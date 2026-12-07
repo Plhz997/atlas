@@ -1,0 +1,3414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:edu-math-kg:schema:0.1.0",
+  "title": "小学数学教育知识图谱待审数据契约",
+  "description": "JSON Schema 验证字段结构；端点类型、基数、证据引用与环检测由配套跨记录规则验证。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_status",
+    "nodes",
+    "edges",
+    "sources",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "dataset_status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Grade"
+          },
+          {
+            "$ref": "#/$defs/Volume"
+          },
+          {
+            "$ref": "#/$defs/Edition"
+          },
+          {
+            "$ref": "#/$defs/Textbook"
+          },
+          {
+            "$ref": "#/$defs/Unit"
+          },
+          {
+            "$ref": "#/$defs/Section"
+          },
+          {
+            "$ref": "#/$defs/KnowledgePoint"
+          },
+          {
+            "$ref": "#/$defs/Concept"
+          },
+          {
+            "$ref": "#/$defs/TeachingObjective"
+          },
+          {
+            "$ref": "#/$defs/CoreCompetency"
+          },
+          {
+            "$ref": "#/$defs/StandardClause"
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/HAS_VOLUME"
+          },
+          {
+            "$ref": "#/$defs/HAS_TEXTBOOK"
+          },
+          {
+            "$ref": "#/$defs/USES_EDITION"
+          },
+          {
+            "$ref": "#/$defs/HAS_UNIT"
+          },
+          {
+            "$ref": "#/$defs/HAS_SECTION"
+          },
+          {
+            "$ref": "#/$defs/HAS_POINT"
+          },
+          {
+            "$ref": "#/$defs/HAS_SUBPOINT"
+          },
+          {
+            "$ref": "#/$defs/MAPS_TO"
+          },
+          {
+            "$ref": "#/$defs/HAS_SUBCONCEPT"
+          },
+          {
+            "$ref": "#/$defs/PREREQUISITE_OF"
+          },
+          {
+            "$ref": "#/$defs/HAS_OBJECTIVE"
+          },
+          {
+            "$ref": "#/$defs/DEVELOPS_COMPETENCY"
+          },
+          {
+            "$ref": "#/$defs/ALIGNS_STANDARD"
+          },
+          {
+            "$ref": "#/$defs/RELATES_COMPETENCY"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceDocument"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      }
+    }
+  },
+  "$defs": {
+    "Grade": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Grade"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "grade_no": {
+              "type": "integer",
+              "description": "一年级至六年级",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "stage": {
+              "type": "string",
+              "description": "学段",
+              "enum": [
+                "1-2",
+                "3-4",
+                "5-6"
+              ]
+            }
+          },
+          "required": [
+            "grade_no",
+            "stage"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "年级"
+    },
+    "Volume": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Volume"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "term": {
+              "type": "string",
+              "description": "上册或下册",
+              "enum": [
+                "上册",
+                "下册"
+              ]
+            }
+          },
+          "required": [
+            "term"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "册次槽位"
+    },
+    "Edition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Edition"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "publisher": {
+              "type": "string",
+              "description": "出版社"
+            },
+            "edition_label": {
+              "type": "string",
+              "description": "材料标注的新教材或旧教材等原始信息"
+            },
+            "curriculum_standard": {
+              "type": "string",
+              "description": "所依据的课标；未知可为空"
+            },
+            "approval_year": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "审定年；未核验为 null"
+            },
+            "publication_year": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "版次年份；未核验为 null"
+            },
+            "edition_status": {
+              "type": "string",
+              "description": "教材版本核验状态",
+              "enum": [
+                "unverified",
+                "verified"
+              ]
+            }
+          },
+          "required": [
+            "publisher",
+            "edition_label",
+            "curriculum_standard",
+            "approval_year",
+            "publication_year",
+            "edition_status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "教材版本"
+    },
+    "Textbook": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Textbook"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "isbn": {
+              "type": "string",
+              "description": "ISBN；待核验可为空"
+            },
+            "edition_statement": {
+              "type": "string",
+              "description": "版权页版次信息，未知可为空"
+            },
+            "catalog_status": {
+              "type": "string",
+              "description": "目录核验状态",
+              "enum": [
+                "unverified",
+                "partial",
+                "verified"
+              ]
+            },
+            "page_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "教材总页数，未知为 null"
+            },
+            "coverage_note": {
+              "type": "string",
+              "description": "覆盖范围与缺失说明"
+            }
+          },
+          "required": [
+            "isbn",
+            "edition_statement",
+            "catalog_status",
+            "page_count",
+            "coverage_note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "具体教材册"
+    },
+    "Unit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Unit"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "description": "册内顺序",
+              "minimum": 1
+            },
+            "original_title": {
+              "type": "string",
+              "description": "教材原始标题"
+            },
+            "page_start": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "教材印刷起始页；教案页不能填入"
+            },
+            "page_end": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "教材印刷结束页"
+            }
+          },
+          "required": [
+            "sequence",
+            "original_title",
+            "page_start",
+            "page_end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "教材单元"
+    },
+    "Section": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Section"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "description": "单元内顺序",
+              "minimum": 1
+            },
+            "original_title": {
+              "type": "string",
+              "description": "核验后的教材课题名，不等于教案文件名"
+            },
+            "section_kind": {
+              "type": "string",
+              "description": "课题类别",
+              "enum": [
+                "lesson",
+                "review",
+                "practice",
+                "activity"
+              ]
+            },
+            "page_start": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "教材印刷起始页"
+            },
+            "page_end": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "教材印刷结束页"
+            },
+            "suggested_periods": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "建议课时，不明确时为 null"
+            }
+          },
+          "required": [
+            "sequence",
+            "original_title",
+            "section_kind",
+            "page_start",
+            "page_end",
+            "suggested_periods"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "章节或课题"
+    },
+    "KnowledgePoint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "KnowledgePoint"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "integer",
+              "description": "一级知识点为 1，二级为 2",
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "description": "本册语境下的知识点解释"
+            },
+            "is_key": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "是否重点，未确定为 null"
+            },
+            "is_difficult": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "是否难点，未确定为 null"
+            },
+            "examples": {
+              "type": "array",
+              "description": "代表性例子，不自动编造教材例题",
+              "items": {
+                "type": "string"
+              }
+            },
+            "common_errors": {
+              "type": "array",
+              "description": "资料支持的易错点，可为空",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "level",
+            "definition",
+            "is_key",
+            "is_difficult",
+            "examples",
+            "common_errors"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "教材知识点呈现"
+    },
+    "Concept": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "Concept"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "canonical_name": {
+              "type": "string",
+              "description": "规范名称"
+            },
+            "definition": {
+              "type": "string",
+              "description": "跨年级概念定义，不能只写标题"
+            },
+            "aliases": {
+              "type": "array",
+              "description": "经审核的别名",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "domain": {
+              "type": "string",
+              "description": "课程内容领域",
+              "enum": [
+                "数与代数",
+                "图形与几何",
+                "统计与概率",
+                "综合与实践"
+              ]
+            },
+            "concept_kind": {
+              "type": "string",
+              "description": "知识类型",
+              "enum": [
+                "concept",
+                "rule",
+                "method",
+                "relationship"
+              ]
+            }
+          },
+          "required": [
+            "canonical_name",
+            "definition",
+            "aliases",
+            "domain",
+            "concept_kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "跨教材知识概念"
+    },
+    "TeachingObjective": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "TeachingObjective"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "statement": {
+              "type": "string",
+              "description": "一条可观察的目标陈述"
+            },
+            "action_verb": {
+              "type": "string",
+              "description": "如辨认、解释、计算、解决"
+            },
+            "target": {
+              "type": "string",
+              "description": "学习对象"
+            },
+            "conditions": {
+              "type": "string",
+              "description": "达成条件，未知可为空"
+            },
+            "success_criteria": {
+              "type": "string",
+              "description": "评价表现或达成标准，未提供不编造数值"
+            },
+            "stage": {
+              "type": "string",
+              "description": "适用学段",
+              "enum": [
+                "1-2",
+                "3-4",
+                "5-6"
+              ]
+            },
+            "objective_kind": {
+              "type": "string",
+              "description": "目标来源层次",
+              "enum": [
+                "lesson_objective",
+                "unit_objective",
+                "standard_derived"
+              ]
+            }
+          },
+          "required": [
+            "statement",
+            "action_verb",
+            "target",
+            "conditions",
+            "success_criteria",
+            "stage",
+            "objective_kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "教学目标"
+    },
+    "CoreCompetency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "CoreCompetency"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "competency_code": {
+              "type": "string",
+              "description": "受控词表代码"
+            },
+            "definition": {
+              "type": "string",
+              "description": "核验后的课标定义或摘要"
+            },
+            "standard_version": {
+              "type": "string",
+              "description": "所依据课标版本"
+            }
+          },
+          "required": [
+            "competency_code",
+            "definition",
+            "standard_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "核心素养"
+    },
+    "StandardClause": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "全局稳定 ID，不使用名称作为 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "StandardClause"
+        },
+        "name": {
+          "type": "string",
+          "description": "显示名称",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "释义或说明，不确定时留空"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "standard_title": {
+              "type": "string",
+              "description": "课标全名"
+            },
+            "standard_version": {
+              "type": "string",
+              "description": "课标版本"
+            },
+            "stage": {
+              "type": "string",
+              "description": "适用学段",
+              "enum": [
+                "1-2",
+                "3-4",
+                "5-6",
+                "all_primary"
+              ]
+            },
+            "domain": {
+              "type": "string",
+              "description": "领域或课程目标部分"
+            },
+            "section_path": {
+              "type": "string",
+              "description": "课标中的层级位置"
+            },
+            "clause_text": {
+              "type": "string",
+              "description": "条目原文或明确标注的摘要"
+            },
+            "text_mode": {
+              "type": "string",
+              "description": "原文或摘要",
+              "enum": [
+                "quote",
+                "summary"
+              ]
+            }
+          },
+          "required": [
+            "standard_title",
+            "standard_version",
+            "stage",
+            "domain",
+            "section_path",
+            "clause_text",
+            "text_mode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "properties"
+      ],
+      "additionalProperties": false,
+      "title": "课标条目"
+    },
+    "HAS_VOLUME": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_VOLUME"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "包含册次；每个 Volume 恰有一个 Grade；每个年级上、下册各一个"
+    },
+    "HAS_TEXTBOOK": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_TEXTBOOK"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "具有教材册；一个槽位可对应多版本；每个 Textbook 恰有一个 Volume"
+    },
+    "USES_EDITION": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "USES_EDITION"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "使用教材版本；每个 Textbook 恰有一个 Edition，版本可被多册引用"
+    },
+    "HAS_UNIT": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_UNIT"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "包含单元；每个 Unit 恰有一个 Textbook"
+    },
+    "HAS_SECTION": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_SECTION"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "包含章节；每个 Section 恰有一个 Unit"
+    },
+    "HAS_POINT": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_POINT"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "包含一级知识点；目标 level=1；每个一级点恰有一个 Section"
+    },
+    "HAS_SUBPOINT": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_SUBPOINT"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "包含二级知识点；仅允许 level=1 指向 level=2；每个二级点恰有一个一级父点"
+    },
+    "MAPS_TO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "MAPS_TO"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "对应规范概念；发布的教材知识点至少映射一个概念；允许多对多"
+    },
+    "HAS_SUBCONCEPT": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_SUBCONCEPT"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "概念细分；上位概念指向下位概念；禁止环；可选关系"
+    },
+    "PREREQUISITE_OF": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "PREREQUISITE_OF"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "是后续知识的前置；前置概念指向后续概念；禁止自环和有向环；可选且需审核"
+    },
+    "HAS_OBJECTIVE": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "HAS_OBJECTIVE"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "具有教学目标；每个目标至少有一个教材语境；不可只按同名目标自动合并"
+    },
+    "DEVELOPS_COMPETENCY": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "DEVELOPS_COMPETENCY"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "发展核心素养；多对多；不得无解释地给目标挂全部素养"
+    },
+    "ALIGNS_STANDARD": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "ALIGNS_STANDARD"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "对齐课标要求；目标对齐到具体条目；暂缺时不强制伪造条目"
+    },
+    "RELATES_COMPETENCY": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "稳定关系 ID",
+          "minLength": 1
+        },
+        "type": {
+          "const": "RELATES_COMPETENCY"
+        },
+        "source": {
+          "type": "string",
+          "description": "起点节点 ID"
+        },
+        "target": {
+          "type": "string",
+          "description": "终点节点 ID"
+        },
+        "description": {
+          "type": "string",
+          "description": "关系解释"
+        },
+        "review_status": {
+          "type": "string",
+          "description": "审核状态，只有 approved 进入正式发布图",
+          "enum": [
+            "draft",
+            "pending",
+            "approved",
+            "rejected",
+            "needs_evidence"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "description": "生成方式，不等同于证据权威性",
+          "enum": [
+            "source_extracted",
+            "human_authored",
+            "model_inferred"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "description": "证据记录 ID，可为空；发布要求另见跨记录规则",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "遵循的 Schema 版本",
+          "const": "0.1.0"
+        },
+        "revision": {
+          "type": "integer",
+          "description": "对象修订号",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "description": "创建时间 ISO 8601",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "更新时间 ISO 8601",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "description": "审核人标识；未审核可为空"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "关联理由；推断的教学关系审核时必填"
+        },
+        "applicable_textbook_ids": {
+          "type": "array",
+          "description": "教学关系适用的教材 ID；空数组表示未限定",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "strength": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "只对前置关系使用 required 或 recommended，其他关系为 null",
+          "enum": [
+            "required",
+            "recommended",
+            null
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target",
+        "description",
+        "review_status",
+        "origin",
+        "evidence_ids",
+        "schema_version",
+        "revision",
+        "created_at",
+        "updated_at",
+        "reviewer",
+        "rationale",
+        "applicable_textbook_ids",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "description": "条目涉及素养；多对多；区分原文明确关联与人工解释"
+    },
+    "SourceDocument": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "来源 ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "资料标题"
+        },
+        "local_path": {
+          "type": "string",
+          "description": "文件路径，网络资料可为空"
+        },
+        "url": {
+          "type": "string",
+          "description": "原始链接，可为空"
+        },
+        "sha256": {
+          "type": "string",
+          "description": "本地文件摘要；网络来源未下载可为空"
+        },
+        "document_type": {
+          "type": "string",
+          "description": "来源类别",
+          "enum": [
+            "textbook",
+            "teaching_design",
+            "curriculum_standard",
+            "other"
+          ]
+        },
+        "declared_version": {
+          "type": "string",
+          "description": "文件夹或资料声明的版本"
+        },
+        "version_verified": {
+          "type": "boolean",
+          "description": "是否已核验版本"
+        },
+        "authority_status": {
+          "type": "string",
+          "description": "来源核验状态，不由生成方式推定",
+          "enum": [
+            "unverified",
+            "verified"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "local_path",
+        "url",
+        "sha256",
+        "document_type",
+        "declared_version",
+        "version_verified",
+        "authority_status"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "证据 ID"
+        },
+        "source_id": {
+          "type": "string",
+          "description": "来源 ID"
+        },
+        "target_kind": {
+          "type": "string",
+          "description": "支撑节点或关系",
+          "enum": [
+            "node",
+            "edge"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "description": "被支撑对象 ID"
+        },
+        "field_path": {
+          "type": "string",
+          "description": "如 /properties/statement 或 /rationale"
+        },
+        "pdf_page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "PDF 物理页码，从 1 开始；网页来源为 null"
+        },
+        "printed_page": {
+          "type": "string",
+          "description": "印刷页码，未知可为空"
+        },
+        "locator": {
+          "type": "string",
+          "description": "段落、标题、表格或网页锚点"
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "证据短摘录，避免复制整篇"
+        },
+        "support_mode": {
+          "type": "string",
+          "description": "明确陈述或解释性依据",
+          "enum": [
+            "explicit",
+            "interpretive"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "解释、冲突、OCR 不确定性等"
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "target_kind",
+        "target_id",
+        "field_path",
+        "pdf_page",
+        "printed_page",
+        "locator",
+        "excerpt",
+        "support_mode",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

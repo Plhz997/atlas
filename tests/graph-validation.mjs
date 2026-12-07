@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+const js=ts.transpileModule(fs.readFileSync('lib/validate.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {validateWorkspace}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const seed=JSON.parse(fs.readFileSync('data/seed.json','utf8'));
+const errors=s=>validateWorkspace(s).filter(x=>x.level==='error');
+assert.equal(errors(seed).length,0);
+const extra=structuredClone(seed);extra.graph.nodes[0].properties.unapproved_field='x';assert(errors(extra).length);
+const dangling=structuredClone(seed);dangling.graph.edges[0].target='nonexistent';assert(errors(dangling).some(x=>x.message.includes('端点不存在')));
+const wrong=structuredClone(seed);wrong.graph.edges.find(e=>e.type==='MAPS_TO').target='s6';assert(errors(wrong).some(x=>x.message.includes('类型不合法')));
+const cycle=structuredClone(seed),e=cycle.graph.edges.find(e=>e.type==='PREREQUISITE_OF');cycle.graph.edges.push({...e,id:'cycle-test',source:e.target,target:e.source,evidence_ids:[]});assert(errors(cycle).some(x=>x.message.includes('有向环')));
+const evidence=structuredClone(seed);evidence.graph.evidence[0].source_id='missing-source';assert(errors(evidence).some(x=>x.message.includes('来源或对象')));
+const approve=structuredClone(seed);approve.graph.nodes[0].review_status='approved';assert(errors(approve).some(x=>x.message.includes('审核人')));
+assert(validateWorkspace(seed,true).some(x=>x.message.includes('教材版本尚未核验')));
+console.log('PASS 8 meaningful graph checks: seed, extra fields, dangling endpoints, wrong endpoint types, cycles, broken evidence, reviewer, publication gate');
