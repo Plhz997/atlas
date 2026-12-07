@@ -1,0 +1,15 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import ts from 'typescript';
+const compile=path=>ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const validator='data:text/javascript;base64,'+Buffer.from(compile('lib/validate.ts')).toString('base64');
+const js=compile('lib/upgrade.ts').replace("'./validate'",JSON.stringify(validator));
+const {mergeSeed,chunkPayload}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const pilot=JSON.parse(fs.readFileSync('data/pilot-v1.json')),seed=JSON.parse(fs.readFileSync('data/seed.json'));
+pilot.graph.nodes.find(n=>n.id==='s6').name='用户修改的课题名';
+pilot.graph.nodes.find(n=>n.id==='s6').review_status='approved';pilot.graph.nodes.find(n=>n.id==='s6').reviewer='用户';
+const result=mergeSeed(pilot,seed);
+assert.equal(result.state.graph.nodes.length,seed.graph.nodes.length);assert.equal(result.state.graph.nodes.find(n=>n.id==='s6').name,'用户修改的课题名');assert.equal(result.state.graph.nodes.find(n=>n.id==='s6').review_status,'approved');
+assert.equal(mergeSeed(result.state,seed).notice,'');
+const incompatible=structuredClone(pilot);incompatible.schema.$defs.Section.properties.name.enum=['用户修改的课题名'];
+const incompatibleResult=mergeSeed(incompatible,seed);assert.equal(incompatibleResult.state,incompatible);assert(incompatibleResult.notice.includes('不兼容'));
+const text='中文🙂'.repeat(150000),chunks=chunkPayload(text);assert.equal(chunks.join(''),text);for(const c of chunks)assert(!/[\uD800-\uDBFF]$/.test(c));
+console.log('PASS upgrade: eleven books merged, edits and approvals preserved, repeat upgrade idempotent, incompatible schema retained, Unicode chunks lossless');
