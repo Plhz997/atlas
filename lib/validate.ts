@@ -1,6 +1,6 @@
 export type KGObject = { id:string; type:string; name?:string; description:string; review_status:string; origin:string; evidence_ids:string[]; properties?:Record<string,any>; [key:string]:any };
 export type Graph = {schema_version:string; dataset_status:string; nodes:KGObject[]; edges:KGObject[]; sources:any[]; evidence:any[]};
-export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string;legacy_archive?:any;standard_revision?:string};
+export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string;legacy_archive?:any;standard_revision?:string;prerequisite_revision?:string};
 export type Issue = {level:'error'|'warning'; message:string; id?:string};
 // The data contract only uses this bounded subset of JSON Schema 2020-12.
 // Unsupported keywords are rejected rather than silently ignored.
@@ -53,7 +53,9 @@ export function validateWorkspace(state:Workspace,publish=false):Issue[]{
  for(const [label,items] of [['节点',g.nodes],['关系',g.edges],['来源',g.sources],['证据',g.evidence]] as const)if(new Set(items.map(x=>x.id)).size!==items.length)hard(label+' ID 重复');
  for(const id of es.keys())if(ns.has(id))hard('节点与关系 ID 冲突',id);
  const sources=new Map(g.sources.map(n=>[n.id,n]));const evs=new Map(g.evidence.map(n=>[n.id,n]));
- for(const e of g.edges){const a=ns.get(e.source),b=ns.get(e.target),r=state.rules.relations.find((r:any)=>r.type===e.type);if(!a||!b)hard('关系端点不存在',e.id);else if(!r||!r.source_types.includes(a.type)||!r.target_types.includes(b.type))hard('关系端点类型不合法',e.id);
+ const prerequisitePairs=new Set<string>();
+ for(const e of g.edges){if(e.type==='PREREQUISITE_OF'){const pair=e.source+'|'+e.target;if(prerequisitePairs.has(pair))hard('先修关系的同向端点重复',e.id);prerequisitePairs.add(pair);}
+  const a=ns.get(e.source),b=ns.get(e.target),r=state.rules.relations.find((r:any)=>r.type===e.type);if(!a||!b)hard('关系端点不存在',e.id);else if(!r||!r.source_types.includes(a.type)||!r.target_types.includes(b.type))hard('关系端点类型不合法',e.id);
   if(e.source===e.target)hard('不允许自环',e.id);
   if(e.type==='PREREQUISITE_OF'?!e.strength:e.strength!==null)hard('前置关系强度字段不合法',e.id);
   if(e.type==='HAS_POINT'&&b?.properties?.level!==1)hard('章节只能直接连接一级知识点',e.id);

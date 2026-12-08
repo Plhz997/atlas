@@ -7,7 +7,7 @@ function signature(value:any):string{
  for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619)>>>0;
  return hash.toString(16).padStart(8,'0');
 }
-export function mergeSeed(saved:Workspace|undefined,seed:Workspace):{state:Workspace;notice:string}{
+function mergeBaseSeed(saved:Workspace|undefined,seed:Workspace):{state:Workspace;notice:string}{
  if(!saved)return {state:seed,notice:''};
  if(saved.seed_version===seed.seed_version){
   if(seed.standard_revision&&saved.standard_revision!==seed.standard_revision){
@@ -46,4 +46,21 @@ export function chunkPayload(payload:string,size=100000):string[]{
  const out:string[]=[];let start=0;
  while(start<payload.length){let end=Math.min(start+size,payload.length);const code=payload.charCodeAt(end-1);if(end<payload.length&&code>=0xD800&&code<=0xDBFF)end--;out.push(payload.slice(start,end));start=end;}
  return out;
+}
+
+// Prerequisites are additive. A user's existing edge, review status or deletion after
+// this revision has been applied is not overwritten on subsequent loads.
+export function mergeSeed(saved:Workspace|undefined,seed:Workspace):{state:Workspace;notice:string}{
+ const base=mergeBaseSeed(saved,seed),state=base.state;
+ if(!seed.prerequisite_revision||state.prerequisite_revision===seed.prerequisite_revision)return base;
+ if(state.seed_version!==seed.seed_version)return base;
+ const nodeIds=new Set(state.graph.nodes.map(n=>n.id)),edgeIds=new Set(state.graph.edges.map(e=>e.id)),pairs=new Set(state.graph.edges.filter(e=>e.type==='PREREQUISITE_OF').map(e=>e.source+'|'+e.target));
+ const candidates=seed.graph.edges.filter(e=>e.type==='PREREQUISITE_OF'),missing=candidates.filter(e=>!edgeIds.has(e.id));
+ const duplicates=missing.filter(e=>pairs.has(e.source+'|'+e.target)),absent=missing.filter(e=>!nodeIds.has(e.source)||!nodeIds.has(e.target));
+ const additions=missing.filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target)&&!pairs.has(e.source+'|'+e.target)),addedIds=new Set(additions.map(e=>e.id));
+ const evidenceIds=new Set(state.graph.evidence.map(e=>e.id));
+ const next:Workspace={...state,prerequisite_revision:seed.prerequisite_revision,graph:{...state.graph,dataset_status:additions.length?'draft':state.graph.dataset_status,edges:[...state.graph.edges,...additions],evidence:[...state.graph.evidence,...seed.graph.evidence.filter(e=>addedIds.has(e.target_id)&&!evidenceIds.has(e.id))]}};
+ const errors=validateWorkspace(next).filter(x=>x.level==='error');
+ if(errors.length)return {state,notice:[base.notice,'先修候选与当前图谱发生冲突，新增关系未写入，原修改已保留：'+errors[0].message].filter(Boolean).join(' ')};
+ return {state:next,notice:[base.notice,`已补入 ${additions.length} 条先修候选，已有编辑与审核状态保留。`+(absent.length?` ${absent.length} 条因端点已删除而跳过。`:'')+(duplicates.length?` ${duplicates.length} 条同向关系已存在，保留原关系。`:'')].filter(Boolean).join(' ')};
 }
