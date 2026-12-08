@@ -9,7 +9,21 @@ function signature(value:any):string{
 }
 export function mergeSeed(saved:Workspace|undefined,seed:Workspace):{state:Workspace;notice:string}{
  if(!saved)return {state:seed,notice:''};
- if(saved.seed_version===seed.seed_version)return {state:saved,notice:''};
+ if(saved.seed_version===seed.seed_version){
+  if(seed.standard_revision&&saved.standard_revision!==seed.standard_revision){
+   const oldIds=new Set(saved.graph.nodes.filter(n=>n.type==='StandardClause').map(n=>n.id));
+   const archivedNodes=saved.graph.nodes.filter(n=>oldIds.has(n.id));
+   const archivedEdges=saved.graph.edges.filter(e=>e.type==='ALIGNS_STANDARD'||oldIds.has(e.source)||oldIds.has(e.target));
+   const targetIds=new Set([...archivedNodes,...archivedEdges].map(x=>x.id));
+   const newNodes=seed.graph.nodes.filter(n=>n.type==='StandardClause'),newEdges=seed.graph.edges.filter(e=>e.type==='ALIGNS_STANDARD');
+   const newIds=new Set([...newNodes,...newEdges].map(x=>x.id));
+   const next:Workspace={...saved,standard_revision:seed.standard_revision,legacy_archive:{...saved.legacy_archive,standard_patch:{nodes:archivedNodes,edges:archivedEdges,evidence:saved.graph.evidence.filter(e=>targetIds.has(e.target_id))}},graph:{...saved.graph,dataset_status:'draft',nodes:[...saved.graph.nodes.filter(n=>!oldIds.has(n.id)),...newNodes],edges:[...saved.graph.edges.filter(e=>!targetIds.has(e.id)),...newEdges],evidence:[...saved.graph.evidence.filter(e=>!targetIds.has(e.target_id)),...seed.graph.evidence.filter(e=>newIds.has(e.target_id))]}};
+   const errors=validateWorkspace(next).filter(i=>i.level==='error');
+   if(errors.length)return {state:saved,notice:'课标条目更新未通过校验，原工作区已保留：'+errors[0].message};
+   return {state:next,notice:'课标条目已细分为内容要求并清理页眉；原条目与关联已保存在升级档案，其他编辑已保留。'};
+  }
+  return {state:saved,notice:''};
+ }
  if(seed.seed_version==='complete-catalog-20261208-v3'){
   if(!legacy.schema_signatures.includes(signature(saved.schema))||!legacy.rules_signatures.includes(signature(saved.rules)))return {state:saved,notice:'当前有自定义 Schema 或关系规则，自动升级未覆盖它们。请导出备份后，在 Schema 管理中核对完整目录的新结构。'};
   const modified:Record<string,any[]>={},removed:Record<string,string[]>={};

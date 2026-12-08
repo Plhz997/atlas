@@ -1,6 +1,6 @@
 export type KGObject = { id:string; type:string; name?:string; description:string; review_status:string; origin:string; evidence_ids:string[]; properties?:Record<string,any>; [key:string]:any };
 export type Graph = {schema_version:string; dataset_status:string; nodes:KGObject[]; edges:KGObject[]; sources:any[]; evidence:any[]};
-export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string;legacy_archive?:any};
+export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string;legacy_archive?:any;standard_revision?:string};
 export type Issue = {level:'error'|'warning'; message:string; id?:string};
 // The data contract only uses this bounded subset of JSON Schema 2020-12.
 // Unsupported keywords are rejected rather than silently ignored.

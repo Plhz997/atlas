@@ -9,3 +9,8 @@ for(const item of coverage.sections){const points=out(item.section_id,'HAS_POINT
 assert.equal(coverage.totals.tasks,473);assert.equal(coverage.totals.extracted_tasks,381);assert.equal(coverage.totals.unavailable_tasks,92);
 const sourceIds=new Set(g.sources.map(s=>s.id));for(const item of JSON.parse(fs.readFileSync('public/data/resource-alignment.json')))assert(sourceIds.has(item.source_id));
 console.log('PASS full directory: 12 books, 105 units/activities, 516 leaf lessons, complete objective/focus/skill/standard links, exact requested first path, task availability disclosed');
+
+const firstGoal=out(first.id,'HAS_OBJECTIVE')[0];assert(out(firstGoal.id,'ALIGNS_STANDARD').every(n=>n.properties.clause_text.startsWith('在实际情境中感悟并理解万以内数的意义')));
+for(const edge of g.edges.filter(e=>e.type==='ALIGNS_STANDARD'))assert.equal(nodes.get(edge.source).properties.stage,nodes.get(edge.target).properties.stage,'stage mismatch');
+for(const n of g.nodes.filter(n=>n.type==='StandardClause')){assert(!n.name.includes('义务教育'));assert(n.properties.section_path.includes('内容要求'));}
+console.log('PASS standard requirements: headers and teaching tips excluded; first path matched to number meaning; all alignments within the same stage');

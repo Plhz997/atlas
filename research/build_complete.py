@@ -5,6 +5,7 @@ All pedagogical interpretations stay pending and retain page-level evidence.
 from pathlib import Path
 import json,re,csv,hashlib,copy,collections
 from lesson_profiles import profile
+from standard_requirements import requirements
 ROOT=Path(__file__).resolve().parents[2];APP=ROOT/'math-atlas';PUB=APP/'public/data';OFF=ROOT/'tmp/official';NOW='2026-12-08T20:00:00+08:00';VER='complete-catalog-20261208-v3';SV='0.3.0'
 old=json.loads((APP/'data/seed.json').read_text());pilot=json.loads((APP/'data/pilot-v1.json').read_text())
 if old.get('seed_version')==VER:old=json.loads((ROOT/'tmp/official/previous-seed.json').read_text())
@@ -47,7 +48,7 @@ def replace_versions(x):
  elif isinstance(x,list):
   for v in x:replace_versions(v)
 replace_versions(S)
-G={'schema_version':SV,'dataset_status':'draft','nodes':[],'edges':[],'sources':[],'evidence':[]};state={'graph':G,'schema':S,'rules':R,'history':[],'seed_version':VER};nodes={};sources={};pages={}
+G={'schema_version':SV,'dataset_status':'draft','nodes':[],'edges':[],'sources':[],'evidence':[]};state={'graph':G,'schema':S,'rules':R,'history':[],'seed_version':VER,'standard_revision':'content-requirements-v1'};nodes={};sources={};pages={}
 def clean(t):return re.sub(r'\s+','',t or'').replace('\x07','')
 def norm(t):return re.sub(r'[\s、，,。·\-—：:()（）「」《》]','',t or'').replace('～','~').replace('和','与')
 def hid(p,*x):return p+'-'+hashlib.sha1('|'.join(x).encode()).hexdigest()[:14]
@@ -88,15 +89,9 @@ for e in old['graph']['edges']:
 stdurl='https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf';stdpages=json.loads((OFF/'数学课标2022_ocr.json').read_text());stdsid=source('source-'+hashlib.sha1(b'math-standard-2022').hexdigest()[:14],'义务教育数学课程标准（2022年版，2022年5月9日订正版）',stdpages,'curriculum_standard',url=stdurl,sha=hashlib.sha256((OFF/'数学课标2022.pdf').read_bytes()).hexdigest(),version='2022年版',verified=True,authority=True)
 # Clause passages preserve page and stage. OCR is normalized only for line wraps.
 clauses=[]
-for page in range(25,60):
- text=stdpages[page-1]['text'];st='1-2'if page<=27 else'3-4'if page<=30 else'5-6'if page<=34 else'1-2'if page<=36 else'3-4'if page<=39 else'5-6'if page<=43 else'1-2'if page==44 else'3-4'if page<=46 else'5-6'if page<=48 else'1-2'if page<=53 else'3-4'if page<=56 else'5-6';domain='数与代数'if page<=34 else'图形与几何'if page<=43 else'统计与概率'if page<=48 else'综合与实践'
- # Split only marked numbered requirements; keep multi-line sentences contiguous.
- segments=re.split(r'(?=[（(][1-9][）)])',text)
- for k,z in enumerate(segments):
-  z=clean(z);z=re.split(r'【学业要求】|【教学提示】|第二学段|第三学段',z)[0];z=re.sub(r'^[（(][1-9][）)]','',z)
-  if not(15<=len(z)<=700):continue
-  if not re.search('认识|理解|感受|能|探索|经历|会|知道|引导|形成',z):continue
-  cn=node('StandardClause',z[:25]+'…',{'standard_title':'义务教育数学课程标准','standard_version':'2022年版','stage':st,'domain':domain,'section_path':f'四、课程内容/{domain}/{st}学段/PDF第{page}页/片段{k+1}','clause_text':z,'text_mode':'quote'},id=f'v3-standard-{page}-{k}',desc='课标 OCR 原文片段，行换已合并；须对照原页核对字符。',origin='source_extracted');ev(cn,stdsid,page,z,field='/properties/clause_text');clauses.append(cn)
+for req in requirements(stdpages):
+ page=req['page'];z=req['text'];stage_label={'1-2':'第一学段','3-4':'第二学段','5-6':'第三学段'}[req['stage']]
+ cn=node('StandardClause',stage_label+' · '+req['label'],{'standard_title':'义务教育数学课程标准','standard_version':'2022年版','stage':req['stage'],'domain':req['domain'],'section_path':f"四、课程内容/{req['domain']}/{stage_label}/内容要求/{req['label']}",'clause_text':z,'text_mode':'quote'},id=f"v3-standard-{page}-{req['ordinal']}",desc='课标内容要求的OCR片段，已排除页眉、页脚及教学提示；跨页文字已衔接，公式和OCR字符仍须对照原页。',origin='source_extracted');ev(cn,stdsid,page,z,field='/properties/clause_text');clauses.append(cn)
 # Core competency definitions, backed by the primary-school definition table.
 cc={}
 for i,name in enumerate(R['competency_vocabulary']):
@@ -142,6 +137,9 @@ def domain(title,unit):
  return'数与代数'
 def pick_clause(title,unit,st,body):
  dom=domain(title,unit);cs=[c for c in clauses if c['properties']['stage']==st and c['properties']['domain']==dom]
+ if st=='1-2'and re.search(r'(?:1[～~]5|数的认识|数位|读数|写数|读写|第几|以内数的认识)',title)and not re.search('加|减|乘|除|比较|大小|组成|分与合',title):
+  number_clause=next((c for c in cs if c['properties']['clause_text'].startswith('在实际情境中感悟并理解万以内数的意义')),None)
+  if number_clause:return number_clause
  keys=set(re.findall(r'[\u4e00-\u9fff]{2,6}',title+' '+unit));grams={x[i:i+2]for x in keys for i in range(len(x)-1)}
  return max(cs or clauses,key=lambda c:sum(2 for w in grams if w in c['properties']['clause_text'])+sum(2 for w in ['小数','分数','乘法','除法','加法','减法','负数','百分数','面积','体积','数对','分类','数据']if w in title and w in c['properties']['clause_text']))
 def noun_phrases(t):
