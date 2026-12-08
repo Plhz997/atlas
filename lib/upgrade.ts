@@ -1,18 +1,32 @@
 import {validateWorkspace,type Workspace} from './validate';
+import legacy from '../data/legacy-manifest.json';
+// Canonical signatures distinguish generated scaffolding from actual user edits.
+function signature(value:any):string{
+ const canonical=(x:any):any=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+ const text=JSON.stringify(canonical(value));let hash=2166136261;
+ for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619)>>>0;
+ return hash.toString(16).padStart(8,'0');
+}
 export function mergeSeed(saved:Workspace|undefined,seed:Workspace):{state:Workspace;notice:string}{
  if(!saved)return {state:seed,notice:''};
  if(saved.seed_version===seed.seed_version)return {state:saved,notice:''};
- let added=0;const graph={...saved.graph};
- for(const key of ['nodes','edges','sources','evidence'] as const){
-  const existing=new Set(saved.graph[key].map(x=>x.id));
-  const additions=seed.graph[key].filter(x=>!existing.has(x.id));added+=additions.length;
-  (graph as any)[key]=[...saved.graph[key],...additions];
+ if(seed.seed_version==='complete-catalog-20261208-v3'){
+  if(!legacy.schema_signatures.includes(signature(saved.schema))||!legacy.rules_signatures.includes(signature(saved.rules)))return {state:saved,notice:'当前有自定义 Schema 或关系规则，自动升级未覆盖它们。请导出备份后，在 Schema 管理中核对完整目录的新结构。'};
+  const modified:Record<string,any[]>={},removed:Record<string,string[]>={};
+  for(const key of ['nodes','edges','sources','evidence'] as const){
+   const baseline=(legacy.records as any)[key],existing=new Set(saved.graph[key].map(x=>x.id));
+   modified[key]=saved.graph[key].filter(x=>baseline[x.id]!==signature(x));
+   // Old pilot workspaces never contained the expanded v2 graph.
+   removed[key]=saved.seed_version===legacy.versions[0]?Object.keys(baseline).filter(id=>!existing.has(id)):[];
+  }
+  const archive={from_seed:saved.seed_version||'pilot-v1',modified,removed,schema:saved.schema,rules:saved.rules,baseline_url:'/data/archive-v2.json'};
+  const next:Workspace={...seed,history:saved.history||[],legacy_archive:archive};
+  const errors=validateWorkspace(next).filter(x=>x.level==='error');
+  if(errors.length)return {state:saved,notice:'完整目录升级校验未通过，原工作区已保留：'+errors[0].message};
+  const changes=Object.values(modified).reduce((n,a)=>n+a.length,0);
+  return {state:next,notice:'已切换为十二册完整官方目录。旧版生成数据可下载回看；'+(changes?changes+' 项自定义修改已保存在升级档案，可从导出菜单下载。':'原工作区修订记录已保留。')};
  }
- if(added)graph.dataset_status='draft';
- const next={...saved,graph,seed_version:seed.seed_version};
- const errors=validateWorkspace(next).filter(i=>i.level==='error');
- if(errors.length)return {state:saved,notice:'新册次与当前自定义 Schema 存在不兼容项，原工作区已保留。请先导出备份并核对 Schema：'+errors[0].message};
- return {state:next,notice:added?'已补入十二册候选数据，原有编辑和审核记录已保留。':''};
+ return {state:saved,notice:'工作区版本未自动替换，请先导出备份并核对新版本。'};
 }
 export function chunkPayload(payload:string,size=100000):string[]{
  const out:string[]=[];let start=0;

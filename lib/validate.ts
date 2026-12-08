@@ -1,6 +1,6 @@
 export type KGObject = { id:string; type:string; name?:string; description:string; review_status:string; origin:string; evidence_ids:string[]; properties?:Record<string,any>; [key:string]:any };
 export type Graph = {schema_version:string; dataset_status:string; nodes:KGObject[]; edges:KGObject[]; sources:any[]; evidence:any[]};
-export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string};
+export type Workspace = {graph:Graph; schema:any; rules:any; history:any[];seed_version?:string;legacy_archive?:any};
 export type Issue = {level:'error'|'warning'; message:string; id?:string};
 // The data contract only uses this bounded subset of JSON Schema 2020-12.
 // Unsupported keywords are rejected rather than silently ignored.
@@ -62,7 +62,7 @@ export function validateWorkspace(state:Workspace,publish=false):Issue[]{
  const parentTypes:Record<string,string>={Volume:'HAS_VOLUME',Textbook:'HAS_TEXTBOOK',Unit:'HAS_UNIT',Section:'HAS_SECTION'};
  for(const n of g.nodes){
   const p=n.properties||{};const pt=parentTypes[n.type]||(n.type==='KnowledgePoint'?(p.level===1?'HAS_POINT':'HAS_SUBPOINT'):null);
-  if(pt){const parents=ins(n.id,pt);if(parents.length>1)hard('教材对象存在多个父节点',n.id);else if(!parents.length)warn('尚未指定教材父节点',n.id);}
+  if(pt){const parents=n.type==='Section'?[...ins(n.id,pt),...ins(n.id,'HAS_SUBSECTION')]:ins(n.id,pt);if(parents.length>1)hard('教材对象存在多个父节点',n.id);else if(!parents.length)warn('尚未指定教材父节点',n.id);}
   if(n.type==='Textbook'&&outs(n.id,'USES_EDITION').length!==1)warn('教材册需要一个教材版本',n.id);
   if(n.type==='Grade'&&p.stage!==(p.grade_no<=2?'1-2':p.grade_no<=4?'3-4':'5-6'))hard('年级与学段不匹配',n.id);
   if(p.page_start!=null&&p.page_end!=null&&p.page_start>p.page_end)hard('起始页不能大于结束页',n.id);
@@ -72,8 +72,8 @@ export function validateWorkspace(state:Workspace,publish=false):Issue[]{
   if(n.type==='Edition'&&p.edition_status!=='verified')warn('教材版本尚未核验',n.id);
   if(n.type==='Textbook'&&p.catalog_status!=='verified')warn('教材目录尚未核验',n.id);
  }
- const sibling=new Set();for(const e of g.edges){const n=ns.get(e.target);if(['HAS_VOLUME','HAS_UNIT','HAS_SECTION'].includes(e.type)){const v=e.type==='HAS_VOLUME'?n?.properties?.term:n?.properties?.sequence;const key=e.type+e.source+v;if(sibling.has(key))hard('同一父对象下册次或顺序重复',e.target);sibling.add(key);}}
- for(const type of ['HAS_SUBCONCEPT','PREREQUISITE_OF','HAS_SUBPOINT']){
+ const sibling=new Set();for(const e of g.edges){const n=ns.get(e.target);if(['HAS_VOLUME','HAS_UNIT','HAS_SECTION','HAS_SUBSECTION'].includes(e.type)){const v=e.type==='HAS_VOLUME'?n?.properties?.term:n?.properties?.sequence;const key=e.type+e.source+v;if(sibling.has(key))hard('同一父对象下册次或顺序重复',e.target);sibling.add(key);}}
+ for(const type of ['HAS_SUBCONCEPT','PREREQUISITE_OF','HAS_SUBPOINT','HAS_SUBSECTION']){
   const adj=new Map<string,string[]>();for(const e of g.edges.filter(e=>e.type===type))adj.set(e.source,[...(adj.get(e.source)||[]),e.target]);
   const done=new Set<string>(),active=new Set<string>();const visit=(id:string):boolean=>{if(active.has(id))return true;if(done.has(id))return false;active.add(id);for(const b of adj.get(id)||[])if(visit(b))return true;active.delete(id);done.add(id);return false;};if([...adj.keys()].some(visit))hard(type+' 存在有向环');
  }
@@ -82,11 +82,11 @@ export function validateWorkspace(state:Workspace,publish=false):Issue[]{
   for(const id of o.evidence_ids)if(!evs.has(id)||evs.get(id).target_id!==o.id)hard('对象证据引用不一致',o.id);
   if(o.review_status!=='approved')warn('尚未审核通过',o.id);
   if(o.review_status==='approved'&&!o.reviewer)hard('通过审核必须记录审核人',o.id);
-  const semantic=['KnowledgePoint','Concept','TeachingObjective','CoreCompetency','StandardClause','DEVELOPS_COMPETENCY','PREREQUISITE_OF','ALIGNS_STANDARD','RELATES_COMPETENCY'].includes(o.type);
+  const semantic=['KnowledgePoint','Concept','TeachingObjective','CoreCompetency','StandardClause','TeachingFocus','Skill','DEVELOPS_COMPETENCY','HAS_FOCUS','REQUIRES_SKILL','FOCUS_DEVELOPS','PREREQUISITE_OF','ALIGNS_STANDARD','RELATES_COMPETENCY'].includes(o.type);
   if(semantic&&!o.evidence_ids.length)warn('缺少内容证据',o.id);
   if(o.origin==='model_inferred'&&es.has(o.id)&&!o.rationale)warn('推断关系缺少关联理由',o.id);
   if(['CoreCompetency','StandardClause'].includes(o.type)&&!o.evidence_ids.some(id=>{const ev=evs.get(id);const s=sources.get(ev?.source_id);return s?.document_type==='curriculum_standard'&&s.authority_status==='verified';}))warn('缺少已核验课标依据',o.id);
-  if(['Unit','Section'].includes(o.type)&&!o.evidence_ids.some(id=>{const ev=evs.get(id);const s=sources.get(ev?.source_id);return s?.document_type==='textbook'&&s.version_verified;}))warn('目录信息待教材原书核验',o.id);
+  if(['Unit','Section'].includes(o.type)&&!o.evidence_ids.some(id=>{const ev=evs.get(id);const s=sources.get(ev?.source_id);return ['textbook','platform_directory'].includes(s?.document_type)&&s.version_verified;}))warn('目录信息待教材原书核验',o.id);
  }
  return out;
 }
